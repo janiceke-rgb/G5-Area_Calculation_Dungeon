@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面積計算副本：終極通關攻略</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Press+Start+2P&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #1a1a2e;
+            color: #e94560;
+            overflow-x: hidden;
+        }
+
+        .pixel-font {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+        }
+
+        .game-container {
+            max-width: 800px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-image: linear-gradient(to bottom, #16213e, #0f3460);
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(233, 69, 96, 0.3);
+        }
+
+        .btn-game {
+            background: #e94560;
+            color: white;
+            border: 4px solid #533483;
+            box-shadow: 4px 4px 0px #533483;
+            transition: all 0.1s;
+        }
+        .btn-game:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #533483;
+        }
+
+        .boss-img {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        .shake-anim {
+            animation: shake 0.5s;
+        }
+
+        .hp-bar {
+            transition: width 0.5s ease-in-out;
+        }
+
+        /* Geometric Shapes for Visuals */
+        .shape-parallelogram {
+            width: 80px;
+            height: 50px;
+            background: #4ade80;
+            transform: skew(-20deg);
+            border: 2px solid white;
+        }
+        .shape-triangle {
+            width: 0; 
+            height: 0; 
+            border-left: 40px solid transparent;
+            border-right: 40px solid transparent;
+            border-bottom: 70px solid #facc15;
+        }
+        .shape-trapezoid {
+            border-bottom: 50px solid #60a5fa;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            height: 0;
+            width: 100px;
+        }
+
+        .hidden-section {
+            display: none;
+        }
+        
+        .active-section {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .dialog-box {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            min-height: 80px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container p-4 flex flex-col justify-between">
+    
+    <!-- Top Bar: Status -->
+    <div class="flex justify-between items-center bg-gray-900 p-3 rounded-lg border-2 border-purple-500 mb-4 sticky top-0 z-50">
+        <div class="flex items-center gap-2">
+            <i class="fas fa-heart text-red-500 text-xl"></i>
+            <div class="w-32 h-4 bg-gray-700 rounded-full overflow-hidden border border-white">
+                <div id="player-hp" class="hp-bar h-full bg-red-500" style="width: 100%"></div>
+            </div>
+        </div>
+        <div class="text-yellow-400 pixel-font text-sm md:text-base">
+            LEVEL: <span id="level-display">0</span> | <span id="section-name">準備大廳</span>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div id="game-content" class="flex-grow flex flex-col items-center justify-center min-h-[60vh]">
+        
+        <!-- SCENE 0: Intro -->
+        <div id="scene-intro" class="active-section text-center w-full">
+            <h1 class="text-3xl md:text-5xl font-bold text-yellow-400 mb-6 drop-shadow-lg leading-tight">
+                面積計算副本<br>
+                <span class="text-2xl text-white">終極通關攻略本</span>
+            </h1>
+            <div class="bg-gray-800 p-6 rounded-lg border-l-4 border-yellow-400 text-left mb-8 max-w-2xl mx-auto shadow-xl">
+                <p class="text-gray-300 mb-4">
+                    <i class="fas fa-user-secret mr-2 text-purple-400"></i>
+                    來自資深「副本設計師」的訊息：
+                </p>
+                <p class="text-lg text-white leading-relaxed">
+                    勇者啊！幾何 Boss 正佔據著數學王國。
+                    想要通關，你必須裝備<span class="text-yellow-400 font-bold">核心知識</span>，
+                    避開<span class="text-red-400 font-bold">致命陷阱</span>，
+                    並在最終戰鬥中擊敗<span class="text-purple-400 font-bold">三位魔王</span>。
+                    準備好了嗎？
+                </p>
+            </div>
+            <button onclick="goToScene('knowledge')" class="btn-game px-8 py-4 text-xl font-bold rounded-lg animate-bounce">
+                接取任務 (START)
+            </button>
+        </div>
+
+        <!-- SCENE 1: Knowledge (Cards) -->
+        <div id="scene-knowledge" class="hidden-section w-full max-w-3xl">
+            <h2 class="text-2xl font-bold text-center mb-6 text-white"><i class="fas fa-book-open mr-2"></i>第一關：知識裝備庫</h2>
+            <p class="text-center text-gray-400 mb-4">點擊卡片以獲取技能裝備！</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Card 1 -->
+                <div class="card bg-gray-800 p-4 rounded-xl border border-green-500" onclick="flipCard(this, '平行四邊形', '直線衝鋒技：底 × 高。無視斜邊，只看垂直距離！')">
+                    <div class="flex items-center gap-4">
+                        <div class="shape-parallelogram"></div>
+                        <div>
+                            <h3 class="font-bold text-green-400">平行四邊形</h3>
+                            <p class="text-xs text-gray-400 mt-1">點擊查看技能</p>
+                        </div>
+                    </div>
+                    <div class="hidden mt-3 text-sm text-white bg-gray-700 p-2 rounded skill-desc"></div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="card bg-gray-800 p-4 rounded-xl border border-yellow-500" onclick="flipCard(this, '三角分割術', '半價傳送門：(底 × 高) ÷ 2。兩個三角形拼成一個平行四邊形，所以只要算一半！')">
+                    <div class="flex items-center gap-4">
+                        <div class="shape-triangle mx-auto"></div>
+                        <div>
+                            <h3 class="font-bold text-yellow-400">三角形</h3>
+                            <p class="text-xs text-gray-400 mt-1">點擊查看技能</p>
+                        </div>
+                    </div>
+                    <div class="hidden mt-3 text-sm text-white bg-gray-700 p-2 rounded skill-desc"></div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="card bg-gray-800 p-4 rounded-xl border border-blue-500" onclick="flipCard(this, '梯形變形術', '雙人合體技：(上底+下底) × 高 ÷ 2。找個夥伴拼成大平行四邊形，記得最後要把夥伴扣掉！')">
+                    <div class="flex items-center gap-4">
+                        <div class="shape-trapezoid mx-auto"></div>
+                        <div>
+                            <h3 class="font-bold text-blue-400">梯形</h3>
+                            <p class="text-xs text-gray-400 mt-1">點擊查看技能</p>
+                        </div>
+                    </div>
+                    <div class="hidden mt-3 text-sm text-white bg-gray-700 p-2 rounded skill-desc"></div>
+                </div>
+
+                 <!-- Card 4 -->
+                 <div class="card bg-gray-800 p-4 rounded-xl border border-purple-500" onclick="flipCard(this, '複合圖形', '萬能組合卡：使用「分割」或「補上」戰術。看清楚是加法還是減法！')">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-purple-500 rounded grid grid-cols-2 gap-1 p-1"><div class="bg-white opacity-50"></div><div class="bg-white opacity-20"></div><div class="bg-white opacity-80"></div><div class="bg-white opacity-50"></div></div>
+                        <div>
+                            <h3 class="font-bold text-purple-400">複合圖形</h3>
+                            <p class="text-xs text-gray-400 mt-1">點擊查看技能</p>
+                        </div>
+                    </div>
+                    <div class="hidden mt-3 text-sm text-white bg-gray-700 p-2 rounded skill-desc"></div>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center">
+                <button id="btn-to-traps" class="hidden btn-game px-6 py-3 rounded font-bold" onclick="goToScene('traps')">裝備完成，前往下一關！ <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+
+        <!-- SCENE 2: Traps (Quiz) -->
+        <div id="scene-traps" class="hidden-section w-full max-w-2xl">
+            <h2 class="text-2xl font-bold text-center mb-6 text-red-400"><i class="fas fa-exclamation-triangle mr-2"></i>第二關：避開隱藏陷阱</h2>
+            <div class="bg-gray-900 border border-gray-700 p-6 rounded-lg text-center">
+                <p id="trap-question" class="text-xl text-white mb-6">題目載入中...</p>
+                
+                <div class="flex justify-center gap-4">
+                    <button onclick="checkTrap(true)" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-lg w-1/3 transition">正確</button>
+                    <button onclick="checkTrap(false)" class="bg-red-600 hover:bg-red-500 text-white px-6 py-3 rounded-lg w-1/3 transition">錯誤 (是陷阱!)</button>
+                </div>
+                <p id="trap-feedback" class="mt-4 font-bold min-h-[24px]"></p>
+            </div>
+        </div>
+
+        <!-- SCENE 3: BOSS BATTLES -->
+        <div id="scene-boss" class="hidden-section w-full max-w-4xl">
+            <!-- Boss Visual -->
+            <div class="flex flex-col items-center mb-6">
+                <div class="relative">
+                    <i id="boss-avatar" class="fas fa-dragon text-6xl md:text-8xl text-purple-500 boss-img mb-4"></i>
+                    <div class="absolute -bottom-2 w-full h-4 bg-gray-700 rounded-full border border-gray-500">
+                        <div id="boss-hp-bar" class="h-full bg-purple-600 transition-all duration-500" style="width: 100%"></div>
+                    </div>
+                </div>
+                <h2 id="boss-name" class="text-2xl font-bold text-purple-300 mt-2">BOSS NAME</h2>
+            </div>
+
+            <!-- Battle Interface -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Dialog / Problem -->
+                <div class="bg-gray-800 p-4 rounded-lg border-2 border-red-500 relative">
+                    <div class="absolute -top-3 left-4 bg-red-500 text-white text-xs px-2 py-1 rounded">BOSS 攻擊</div>
+                    <p id="boss-dialog" class="text-white mt-2 leading-relaxed text-lg">
+                        <!-- Problem Text Goes Here -->
+                    </p>
+                    <div id="boss-visual" class="mt-4 flex justify-center p-4 bg-gray-900 rounded">
+                        <!-- Dynamic Visuals -->
+                    </div>
+                </div>
+
+                <!-- Player Controls -->
+                <div class="bg-gray-800 p-4 rounded-lg border-2 border-blue-500 relative">
+                    <div class="absolute -top-3 left-4 bg-blue-500 text-white text-xs px-2 py-1 rounded">玩家回合</div>
+                    
+                    <div id="battle-controls">
+                        <p class="text-gray-300 mb-2 text-sm">選擇正確的計算式或答案來反擊：</p>
+                        
+                        <!-- Dynamic Inputs generated by JS -->
+                        <div id="input-area" class="flex flex-col gap-3">
+                            <!-- Inputs will be injected here -->
+                        </div>
+
+                        <button onclick="attackBoss()" class="btn-game w-full mt-4 py-3 text-lg font-bold rounded">
+                            <i class="fas fa-khanda mr-2"></i> 發動攻擊
+                        </button>
+                    </div>
+                    <div id="battle-feedback" class="mt-2 text-center font-bold min-h-[24px]"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCENE 4: Victory -->
+        <div id="scene-victory" class="hidden-section text-center">
+            <i class="fas fa-trophy text-yellow-400 text-6xl mb-6 animate-bounce"></i>
+            <h1 class="text-4xl font-bold text-white mb-4">副本通關！</h1>
+            <p class="text-xl text-gray-300 mb-8">你已經掌握了所有幾何技能，<br>成為了真正的面積大師！</p>
+            <div class="bg-gray-800 p-6 rounded-lg max-w-md mx-auto mb-8">
+                <h3 class="text-yellow-400 font-bold mb-2">通關獎勵</h3>
+                <ul class="text-left text-white space-y-2">
+                    <li><i class="fas fa-check text-green-400 mr-2"></i> 平行四邊形大師徽章</li>
+                    <li><i class="fas fa-check text-green-400 mr-2"></i> 三角形切割者稱號</li>
+                    <li><i class="fas fa-check text-green-400 mr-2"></i> 複合圖形破解專家</li>
+                </ul>
+            </div>
+            <button onclick="location.reload()" class="btn-game px-8 py-3 rounded font-bold">重新挑戰</button>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center text-gray-500 text-xs mt-8">
+        Designed based on User Request | Elementary Math RPG
+    </div>
+
+</div>
+
+<script>
+    // --- GAME STATE ---
+    let hp = 100;
+    let currentLevel = 0;
+    let skillsLearned = 0;
+    let currentTrapIndex = 0;
+    let currentBossStage = 0;
+
+    // --- DATA ---
+    const traps = [
+        {
+            q: "圖形如果沒有直角符號，我可以直接拿斜邊的長度當作「高」來計算嗎？",
+            isCorrect: false,
+            feedbackTrue: "答錯了！這是「斜線詐欺」陷阱！高必須垂直於底。",
+            feedbackFalse: "防禦成功！高必須是「垂直」距離，斜邊不是高！"
+        },
+        {
+            q: "計算三角形面積時，公式是「底 × 高」對嗎？",
+            isCorrect: false,
+            feedbackTrue: "哎呀！這是「面積膨脹」陷阱！三角形記得要 ÷ 2。",
+            feedbackFalse: "太棒了！你記得三角形是平行四邊形的一半，所以要 ÷ 2。"
+        },
+        {
+            q: "把一個長方形推歪變成平行四邊形，如果底和高長度沒變，面積也不會變。",
+            isCorrect: true,
+            feedbackTrue: "正確！這就是「祖暅原理」的概念，底高不變，面積不變。",
+            feedbackFalse: "錯了！雖然形狀變了，但只要底和高沒變，面積是一樣的。"
+        }
+    ];
+
+    const bosses = [
+        {
+            name: "斜邊魔王",
+            avatar: "fa-draw-polygon",
+            dialog: "我是平行四邊形！底是 10cm，斜邊是 8cm，垂直高是 6cm。我的面積是 10 × 8 = 80！哇哈哈！",
+            hint: "魔王中了【斜線詐欺】。請輸入正確的算式數值。",
+            visual: `<div class="relative w-40 h-24 border-b-4 border-white bg-green-900/50 transform -skew-x-12 flex items-center justify-center">
+                        <span class="absolute -bottom-6 text-white">底=10</span>
+                        <div class="h-full border-l-2 border-dashed border-yellow-400 absolute left-4 top-0"></div>
+                        <span class="absolute left-6 top-8 text-yellow-400 text-xs">高=6</span>
+                        <span class="absolute -right-4 top-10 text-red-400 text-xs rotate-12">斜=8</span>
+                     </div>`,
+            type: "calc",
+            correctAnswer: 60, // 10 * 6
+            inputs: [
+                { label: "底 (Base)", id: "b1", val: "" },
+                { label: "高 (Height)", id: "h1", val: "" }
+            ],
+            calcLogic: (vals) => parseInt(vals[0]) * parseInt(vals[1]),
+            getErrorFeedback: (val) => {
+                if (val == 80) return "小心！你乘到「斜邊(8)」了。<br>記得口訣：底和高必須是「垂直」的(6)！";
+                return "引導：平行四邊形面積 = 底(10) × 垂直高(6)。<br>斜邊只是用來混淆你的！";
+            }
+        },
+        {
+            name: "數字混亂者",
+            avatar: "fa-shapes",
+            dialog: "我是複合圖形！長方形(10x8)被挖掉一個三角形(底4, 高5)。我算出來鋪色面積是 10×8 - 4×5 = 60！",
+            hint: "魔王忘記三角形要除以2！請算出正確的鋪色面積。",
+            visual: `<div class="w-40 h-32 bg-purple-900 border-2 border-white relative">
+                        <div class="absolute top-0 right-0 bg-gray-800 border-l border-b border-white w-16 h-20" style="clip-path: polygon(100% 0, 0 0, 100% 100%);"></div>
+                        <span class="absolute bottom-2 left-2 text-xs">長方形 10x8</span>
+                        <span class="absolute top-2 right-2 text-xs text-red-300">缺口</span>
+                     </div>`,
+            type: "input",
+            correctAnswer: 70, // 80 - 10
+            inputs: [
+                { label: "正確面積 (Area)", id: "ans2", val: "" }
+            ],
+            calcLogic: (vals) => parseInt(vals[0]),
+            getErrorFeedback: (val) => {
+                if (val == 60) return "哎呀！你跟魔王犯了一樣的錯。<br>三角形面積是 (底×高)÷2，你忘記除以 2 了！";
+                if (val > 80) return "缺口是被挖掉的，面積應該會變小。<br>要用長方形面積「減去」三角形面積喔！";
+                return "引導：先算長方形 (10×8=80)，<br>再減去三角形 ((4×5)÷2=10)。";
+            }
+        },
+        {
+            name: "梯形拼圖怪",
+            avatar: "fa-layer-group",
+            dialog: "我把兩個梯形(上5, 下7, 高3)拼起來變平行四邊形。底是7，高是3，所以面積是21！",
+            hint: "拼起來後的底應該是(上底+下底)。請算出單一個梯形的正確面積。",
+            visual: `<div class="flex">
+                        <div class="h-16 w-24 bg-blue-900 border border-white" style="clip-path: polygon(20% 0, 100% 0, 80% 100%, 0% 100%);"></div>
+                        <div class="h-16 w-24 bg-blue-900/50 border border-dashed border-white -ml-4" style="clip-path: polygon(20% 0, 100% 0, 80% 100%, 0% 100%); transform: rotate(180deg)"></div>
+                     </div>`,
+            type: "input",
+            correctAnswer: 18, // (5+7)*3/2
+            inputs: [
+                { label: "正確梯形面積", id: "ans3", val: "" }
+            ],
+            calcLogic: (vals) => parseInt(vals[0]),
+            getErrorFeedback: (val) => {
+                if (val == 36) return "這是一個大平行四邊形的面積。<br>但題目問的是「一個梯形」，記得最後要除以 2！";
+                if (val == 21) return "這是魔王的錯誤答案！<br>兩個梯形拼起來，底邊長度是「上底+下底」喔。";
+                return "引導：梯形公式 = (上底5 + 下底7) × 高3 ÷ 2。<br>再試一次看看！";
+            }
+        }
+    ];
+
+    // --- FUNCTIONS ---
+
+    function goToScene(sceneId) {
+        // Hide all scenes
+        document.querySelectorAll('.active-section').forEach(el => {
+            el.classList.remove('active-section');
+            el.classList.add('hidden-section');
+        });
+
+        // Show target scene
+        const target = document.getElementById(`scene-${sceneId}`);
+        target.classList.remove('hidden-section');
+        target.classList.add('active-section');
+
+        // Update Header
+        const headerText = {
+            'intro': '準備大廳',
+            'knowledge': '知識裝備庫',
+            'traps': '陷阱迴廊',
+            'boss': '最終 Boss 戰',
+            'victory': '榮耀殿堂'
+        };
+        document.getElementById('section-name').innerText = headerText[sceneId];
+        
+        // Specific init logic
+        if (sceneId === 'traps') {
+            document.getElementById('level-display').innerText = "2";
+            loadTrap(0);
+        } else if (sceneId === 'boss') {
+            document.getElementById('level-display').innerText = "3";
+            loadBoss(0);
+        } else if (sceneId === 'knowledge') {
+            document.getElementById('level-display').innerText = "1";
+        }
+    }
+
+    // Level 1: Knowledge
+    function flipCard(card, title, desc) {
+        // Visual effect
+        card.classList.add('border-white');
+        const descBox = card.querySelector('.skill-desc');
+        
+        if (descBox.classList.contains('hidden')) {
+            descBox.innerHTML = `<strong>【技能名稱】${title}</strong><br>${desc}`;
+            descBox.classList.remove('hidden');
+            skillsLearned++;
+            
+            // Check if all cards flipped (simple check, assume 4 cards)
+            if (skillsLearned >= 1) { // Allow progressing after learning at least 1, but button appears
+                 document.getElementById('btn-to-traps').classList.remove('hidden');
+                 document.getElementById('btn-to-traps').classList.add('animate-pulse');
+            }
+        }
+    }
+
+    // Level 2: Traps
+    function loadTrap(index) {
+        if (index >= traps.length) {
+            // Level Clear
+            setTimeout(() => {
+                alert("陷阱全數迴避！準備進入 Boss 戰！");
+                goToScene('boss');
+            }, 1000);
+            return;
+        }
+        currentTrapIndex = index;
+        document.getElementById('trap-question').innerText = `陷阱 ${index+1}: ${traps[index].q}`;
+        document.getElementById('trap-feedback').innerText = "";
+        document.getElementById('trap-feedback').className = "mt-4 font-bold min-h-[24px]";
+    }
+
+    function checkTrap(userSaysTrue) {
+        const trap = traps[currentTrapIndex];
+        const isCorrectChoice = (userSaysTrue === trap.isCorrect);
+        const feedbackEl = document.getElementById('trap-feedback');
+
+        if (isCorrectChoice) {
+            feedbackEl.innerText = trap.feedbackFalse; // Using "False" key for "You avoided the trap" text
+            feedbackEl.classList.add('text-green-400');
+            setTimeout(() => loadTrap(currentTrapIndex + 1), 1500);
+        } else {
+            feedbackEl.innerText = trap.feedbackTrue;
+            feedbackEl.classList.add('text-red-500');
+            takeDamage(10);
+            document.querySelector('.game-container').classList.add('shake-anim');
+            setTimeout(() => document.querySelector('.game-container').classList.remove('shake-anim'), 500);
+        }
+    }
+
+    // Level 3: Boss
+    function loadBoss(index) {
+        if (index >= bosses.length) {
+            goToScene('victory');
+            return;
+        }
+        currentBossStage = index;
+        const boss = bosses[index];
+
+        // UI Setup
+        document.getElementById('boss-name').innerText = boss.name;
+        document.getElementById('boss-dialog').innerText = boss.dialog;
+        document.getElementById('boss-visual').innerHTML = boss.visual;
+        document.getElementById('boss-avatar').className = `fas ${boss.avatar} text-6xl md:text-8xl text-purple-500 boss-img mb-4`;
+        document.getElementById('boss-hp-bar').style.width = "100%";
+        document.getElementById('battle-feedback').innerText = "";
+
+        // Generate Inputs
+        const inputArea = document.getElementById('input-area');
+        inputArea.innerHTML = '';
+        boss.inputs.forEach(inp => {
+            inputArea.innerHTML += `
+                <div>
+                    <label class="block text-gray-400 text-sm">${inp.label}</label>
+                    <input type="number" id="${inp.id}" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-white focus:border-yellow-400 outline-none" placeholder="輸入數字">
+                </div>
+            `;
+        });
+        
+        // Add Hint
+        inputArea.innerHTML += `<p class="text-xs text-yellow-600 mt-2"><i class="fas fa-lightbulb"></i> 提示: ${boss.hint}</p>`;
+    }
+
+    function attackBoss() {
+        const boss = bosses[currentBossStage];
+        const feedbackEl = document.getElementById('battle-feedback');
+        
+        // Get values
+        let values = [];
+        let allFilled = true;
+        boss.inputs.forEach(inp => {
+            const val = document.getElementById(inp.id).value;
+            if (val === "") allFilled = false;
+            values.push(val);
+        });
+
+        if (!allFilled) {
+            feedbackEl.innerText = "請輸入數值才能發動攻擊！";
+            feedbackEl.className = "mt-2 text-center font-bold text-yellow-500";
+            return;
+        }
+
+        const playerResult = boss.calcLogic(values);
+
+        if (playerResult === boss.correctAnswer) {
+            // SUCCESS
+            feedbackEl.innerText = "暴擊！計算正確！魔王受到 9999 點傷害！";
+            feedbackEl.className = "mt-2 text-center font-bold text-green-400";
+            document.getElementById('boss-hp-bar').style.width = "0%";
+            document.getElementById('boss-avatar').classList.add('text-gray-600'); // Dead color
+            
+            setTimeout(() => {
+                alert(`擊敗了 ${boss.name}！`);
+                loadBoss(currentBossStage + 1);
+            }, 1500);
+
+        } else {
+            // FAIL - Modified to show specific feedback
+            let errorMsg = `攻擊無效！答案 ${playerResult} 是錯的。`;
+            if (boss.getErrorFeedback) {
+                errorMsg += `<br><span class="text-yellow-300 text-sm font-normal">${boss.getErrorFeedback(playerResult)}</span>`;
+            }
+            
+            feedbackEl.innerHTML = errorMsg; // Use innerHTML to allow <br> and color spans
+            feedbackEl.className = "mt-2 text-center font-bold text-red-500 leading-tight";
+            takeDamage(20);
+        }
+    }
+
+    function takeDamage(amount) {
+        hp -= amount;
+        if (hp < 0) hp = 0;
+        document.getElementById('player-hp').style.width = `${hp}%`;
+        
+        if (hp === 0) {
+            alert("HP 歸零！任務失敗...請重新整理頁面再來一次！");
+            location.reload();
+        }
+    }
+
+</script>
+</body>
+</html>
